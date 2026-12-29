@@ -1,7 +1,15 @@
-import { sampleGame } from "../data/sampleGame";
 import type { Game } from "../types";
 
-// Creates a game from a prompt (returns the test game until we connect the AI)
+// Asks our own server to create a game
 export async function generateGame(prompt: string): Promise<Game> {
-  return { id: Date.now().toString(), prompt, html: sampleGame };
+  const response = await fetch("/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt }),
+  });
+
+  // Passes the server's error message to the screen
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
 }
